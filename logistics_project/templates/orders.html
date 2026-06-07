@@ -1,0 +1,166 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-3 mb-2">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body text-center">
+                <h6 class="card-subtitle mb-1 text-white-50">Всього замовлень</h6>
+                <h3 class="card-title mb-0">{{ stats.total }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-2">
+        <div class="card bg-warning text-dark shadow-sm">
+            <div class="card-body text-center">
+                <h6 class="card-subtitle mb-1 text-dark-50">Вантажів у дорозі</h6>
+                <h3 class="card-title mb-0">{{ stats.in_progress }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-2">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body text-center">
+                <h6 class="card-subtitle mb-1 text-white-50">Успішно доставлено</h6>
+                <h3 class="card-title mb-0">{{ stats.delivered }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-2">
+        <div class="card bg-info text-dark shadow-sm">
+            <div class="card-body text-center">
+                <h6 class="card-subtitle mb-1 text-dark-50">Загальна вага вантажів</h6>
+                <h3 class="card-title mb-0">{{ stats.total_weight | round(1) }} т</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% if current_user.role in ['Admin', 'Manager'] %}
+    <div class="col-md-4 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h5>Створити нове замовлення</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('orders.add_order') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Назва вантажу</label>
+                        <input type="text" class="form-control" name="cargo_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Пункт відправлення</label>
+                        <input type="text" class="form-control" name="source" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Пункт призначення</label>
+                        <input type="text" class="form-control" name="destination" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Вага (тонн)</label>
+                        <input type="number" step="0.1" class="form-control" name="weight" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Додати в систему</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="{% if current_user.role in ['Admin', 'Manager'] %}col-md-8{% else %}col-md-12{% endif %}">
+        <div class="card shadow">
+            <div class="card-header bg-secondary text-white">
+                <h5>Список логістичних замовлень</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Вантаж</th>
+                            <th>Маршрут</th>
+                            <th>Вага</th>
+                            <th>Статус</th>
+                            <th>Відповідальний водій</th>
+                            <th>Дії над рейсом</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>{{ order.id }}</td>
+                            <td>{{ order.cargo_name }}</td>
+                            <td>{{ order.source }} → {{ order.destination }}</td>
+                            <td>{{ order.weight }} т</td>
+                            <td>
+                                {% if order.status == 'Прийнято' %}
+                                <span class="badge bg-secondary">{{ order.status }}</span>
+                                {% elif order.status == 'В дорозі' %}
+                                <span class="badge bg-warning text-dark">{{ order.status }}</span>
+                                {% else %}
+                                <span class="badge bg-success">{{ order.status }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if order.driver_id and order.vehicle_id %}
+                                <div class="d-flex flex-column gap-1">
+                                    <span class="badge bg-success">🚚 {{ order.driver.full_name }}</span>
+                                    <span class="badge bg-secondary font-monospace small">🚛 {{ order.vehicle.model_name }} ({{ order.vehicle.plate_number }})</span>
+                                </div>
+                                {% else %}
+                                {% if current_user.role in ['Admin', 'Manager'] %}
+                                <form action="{{ url_for('orders.assign_driver', order_id=order.id) }}" method="POST" class="d-flex flex-column gap-2">
+                                    <select name="driver_id" class="form-select form-select-sm" required>
+                                        <option value="">-- Водій --</option>
+                                        {% for driver in drivers %}
+                                        <option value="{{ driver.id }}">{{ driver.full_name }}</option>
+                                        {% endfor %}
+                                    </select>
+
+                                    <select name="vehicle_id" class="form-select form-select-sm" required>
+                                        <option value="">-- Автомобіль --</option>
+                                        {% for vehicle in vehicles %}
+                                        <option value="{{ vehicle.id }}">{{ vehicle.model_name }} ({{ vehicle.capacity }}т)</option>
+                                        {% endfor %}
+                                    </select>
+
+                                    <button type="submit" class="btn btn-primary btn-sm w-100">Призначити рейс</button>
+                                </form>
+                                {% else %}
+                                <span class="badge bg-warning text-dark">Не призначено</span>
+                                {% endif %}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if current_user.role == 'Driver' %}
+                                {% if order.status == 'Прийнято' %}
+                                <form action="{{ url_for('orders.update_status', order_id=order.id, new_status='В дорозі') }}" method="POST">
+                                    <button type="submit" class="btn btn-warning btn-sm w-100">Поїхали!</button>
+                                </form>
+                                {% elif order.status == 'В дорозі' %}
+                                <form action="{{ url_for('orders.update_status', order_id=order.id, new_status='Доставлено') }}" method="POST">
+                                    <button type="submit" class="btn btn-success btn-sm w-100">Привіз!</button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted small">Завершено</span>
+                                {% endif %}
+                                {% else %}
+                                <span class="text-muted small">Контроль водія</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-3 text-muted">Замовлення відсутні</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

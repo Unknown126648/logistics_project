@@ -1,0 +1,45 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-dark text-white rounded-3 shadow">
+    <div class="container-fluid py-5 text-center">
+        <h1 class="display-4 fw-bold">ТрансЛогістик Груп</h1>
+        <p class="col-md-12 fs-4 text-white-50">Сучасні інтелектуальні рішення в сфері транспортної та складської логістики. Ми з'єднуємо міста та бізнес.</p>
+        <hr class="my-4 bg-light">
+        {% if not current_user.is_authenticated %}
+        <p class="fs-5">Для отримання доступу до системи моніторингу замовлень та управління автопарком пройдіть авторизацію.</p>
+        <a class="btn btn-primary btn-lg px-4" href="{{ url_for('auth.login') }}" role="button">Увійти до системи</a>
+        {% else %}
+        <p class="fs-5 text-success">Ви успішно авторизовані в системі як співробітник компанії.</p>
+        <a class="btn btn-success btn-lg px-4" href="{{ url_for('orders.view_orders') }}" role="button">Перейти до робочої панелі</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4 text-center">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title text-primary">⚡ Швидкість</h5>
+                <p class="card-text text-muted">Оптимальна побудова маршрутів руху транспорту дозволяє скоротити час доставки вантажів до мінімуму.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title text-success">🛡️ Надійність</h5>
+                <p class="card-text text-muted">Повний контроль безпеки, криптографічний захист облікових даних працівників та логування етапів доставки.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title text-warning">📊 Прозорість</h5>
+                <p class="card-text text-muted">Інтерактивна панель аналітики надає актуальні статистичні дані про тоннаж та статуси рейсів у реальному часі.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

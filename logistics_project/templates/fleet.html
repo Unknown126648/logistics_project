@@ -1,0 +1,48 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+<div class="card shadow">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Моніторинг автомобільного парку «ТрансЛогістик Груп»</h5>
+        <span class="badge bg-secondary">Всього одиниць ТЗ: {{ vehicles|length }}</span>
+    </div>
+    <div class="card-body">
+        <p class="text-muted small">У цьому розділі відображається перелік магістральних тягачів компанії, їхні технічні параметри та поточний статус зайнятості в логістичних операціях.</p>
+
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Модель транспортного засобу</th>
+                    <th>Державний номер</th>
+                    <th>Вантажопідйомність</th>
+                    <th>Поточний статус ТЗ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vehicle in vehicles %}
+                <tr>
+                    <td><strong>#{{ vehicle.id }}</strong></td>
+                    <td class="fw-bold text-secondary">🚛 {{ vehicle.model_name }}</td>
+                    <td><span class="badge bg-light text-dark border font-monospace px-3 py-2">{{ vehicle.plate_number }}</span></td>
+                    <td>{{ vehicle.capacity }} тонн</td>
+                    <td>
+                        {% if vehicle.status == 'Доступний' %}
+                        <span class="badge bg-success">🟢 Доступний для рейсу</span>
+                        {% elif vehicle.status == 'В рейсі' %}
+                        <span class="badge bg-warning text-dark">🟡 В дорозі</span>
+                        {% else %}
+                        <span class="badge bg-danger">🔴 Технічне обслуговування</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">База даних автопарку порожня</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
